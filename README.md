@@ -44,7 +44,7 @@ O projeto utiliza o framework **Laravel** (na versão definida no `composer.json
    composer require laravel/sail --dev
    ```
 
-6. **Suba os containers do Sail**  
+6. **Suba os containers do Sail**
    No terminal do WSL2 (Linux) ou terminal compatível, execute:
    ```sh
    ./vendor/bin/sail up -d
