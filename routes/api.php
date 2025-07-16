@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ClientesController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -13,3 +14,5 @@ Route::get('/health-check', function () {
         'datetime' => now()->toIso8601String(),
     ]);
 });
+
+Route::apiResource('clientes', ClientesController::class);
