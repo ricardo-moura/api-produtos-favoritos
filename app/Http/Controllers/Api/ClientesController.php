@@ -36,6 +36,12 @@ class ClientesController extends Controller
     {
         $cliente = Cliente::findOrFail($id);
 
+        if ($cliente->produtosFavoritos()->exists()) {
+            return response()->json([
+                'message' => 'Não é possível excluir o cliente porque ele possui produtos favoritos cadastrados.'
+            ], 409);
+        }
+
         $cliente->delete();
 
         return response()->noContent();
