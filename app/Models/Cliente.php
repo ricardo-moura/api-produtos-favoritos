@@ -15,4 +15,9 @@ class Cliente extends Model
         'nome',
         'email'
     ];
+
+    public function produtosFavoritos()
+    {
+        return $this->belongsToMany(Produto::class);
+    }
 }

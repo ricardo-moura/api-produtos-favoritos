@@ -2,31 +2,70 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use App\Models\Cliente;
 use Illuminate\Http\Request;
+use App\Services\StoreApiService;
+use App\Http\Controllers\Controller;
+use App\Repositories\Contracts\ClienteRepository;
+use App\Repositories\Contracts\ProdutoRepository;
 
 class ProdutosFavoritosController extends Controller
 {
-    public function index()
+    protected $storeApi;
+    protected $produtoRepository;
+    protected $clienteRepository;
+
+
+    public function __construct(
+        StoreApiService $storeApi,
+        ClienteRepository $clienteRepository,
+        ProdutoRepository $produtoRepository
+    )
     {
-        $mock = [
-            'id' => 1,
-            'titulo' => 'Fjallraven - Foldsack No. 1 Backpack, Fits 15 Laptops',
-            'imagem' => 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg',
-            'preco' => 109.95,
-            'taxa_avaliacao' => 3.9,
-            'quantidade_avaliacao' => 120,
-        ];
-        return response()->json($mock);
+        $this->storeApi = $storeApi;
+        $this->produtoRepository = $produtoRepository;
+        $this->clienteRepository = $clienteRepository;
     }
 
-    public function store(Request $request)
+    public function index(int $idCliente)
     {
-        //
+        $cliente = Cliente::findOrFail($idCliente);
+        $produtosFavoritos = $cliente->produtosFavoritos->makeHidden('pivot');
+
+        return response()->json($produtosFavoritos);
     }
 
-    public function destroy(string $id)
+    public function store(int $idCliente, Request $request)
     {
-        //
+        $cliente = Cliente::findOrFail($idCliente);
+
+        $produto = $this->produtoRepository->buscarPorProdutoExternoId($request->produto_id);
+
+        if ($produto) {
+            if ($cliente->produtosFavoritos()->where('produto_externo_id', $request->produto_id)->exists()) {
+                return response()->json(['message' => 'Produto já favoritado.'], 409);
+            }
+
+            $cliente->produtosFavoritos()->syncWithoutDetaching([$produto->id]);
+            return response()->json($produto, 201);
+        }
+
+        $data = $this->storeApi->buscarProduto($request->produto_id);
+
+        if (!$data) {
+            return response()->json(['error' => 'Produto não encontrado ou API externa indisponível'], 404);
+        }
+
+        // 5. Adiciona o produto no banco e vincula ao cliente
+        $produto = $this->produtoRepository->adicionar($data);
+        $cliente->produtosFavoritos()->syncWithoutDetaching([$produto->id]);
+
+        return response()->json($produto, 201);
+    }
+
+    public function destroy(int $idCliente, int $idProduto)
+    {
+        $this->clienteRepository->desfavoritarProdutoParaCliente($idCliente, $idProduto);
+        return response()->noContent();
     }
 }
