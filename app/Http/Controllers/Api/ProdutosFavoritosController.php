@@ -6,8 +6,10 @@ use App\Models\Cliente;
 use Illuminate\Http\Request;
 use App\Services\StoreApiService;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Produtos\FavoritoResource;
 use App\Repositories\Contracts\ClienteRepository;
 use App\Repositories\Contracts\ProdutoRepository;
+use App\Http\Resources\Produtos\FavoritoCollection;
 
 class ProdutosFavoritosController extends Controller
 {
@@ -20,8 +22,7 @@ class ProdutosFavoritosController extends Controller
         StoreApiService $storeApi,
         ClienteRepository $clienteRepository,
         ProdutoRepository $produtoRepository
-    )
-    {
+    ) {
         $this->storeApi = $storeApi;
         $this->produtoRepository = $produtoRepository;
         $this->clienteRepository = $clienteRepository;
@@ -30,9 +31,9 @@ class ProdutosFavoritosController extends Controller
     public function index(int $idCliente)
     {
         $cliente = Cliente::findOrFail($idCliente);
-        $produtosFavoritos = $cliente->produtosFavoritos->makeHidden('pivot');
+        $produtosFavoritos = $cliente->produtosFavoritos()->get();
 
-        return response()->json($produtosFavoritos);
+        return new FavoritoCollection($produtosFavoritos);
     }
 
     public function store(int $idCliente, Request $request)
@@ -61,6 +62,14 @@ class ProdutosFavoritosController extends Controller
         $cliente->produtosFavoritos()->syncWithoutDetaching([$produto->id]);
 
         return response()->json($produto, 201);
+    }
+
+    public function show(int $cliente, int $produto)
+    {
+        $cliente = Cliente::findOrFail($cliente);
+        $produtoFavorito = $cliente->produtosFavoritos()->findOrFail($produto);
+        
+        return new FavoritoResource($produtoFavorito);
     }
 
     public function destroy(int $idCliente, int $idProduto)
