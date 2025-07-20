@@ -2,7 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\ClientesController;
+use App\Http\Controllers\Api\ClienteController;
 use App\Http\Controllers\Api\ProdutosFavoritosController;
 
 Route::get('/user', function (Request $request) {
@@ -16,7 +16,7 @@ Route::get('/health-check', function () {
     ]);
 });
 
-Route::apiResource('clientes', ClientesController::class);
+Route::apiResource('clientes', ClienteController::class);
 
 Route::prefix('clientes/{cliente}/produtos-favoritos')
     ->controller(ProdutosFavoritosController::class)
