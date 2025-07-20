@@ -17,11 +17,10 @@ class FavoritoResource extends JsonResource
         return [
             'id' => $this->id,
             'titulo' => $this->titulo,
-            'imagem' => $this->imagem_url,
+            'imagem' => $this->image,
             'preco' => $this->preco,
             'descricao' => $this->descricao,
             'categoria' => $this->categoria,
-            'image' => $this->image,
             'taxa_avaliacao' => $this->taxa_avaliacao,
             'quantidade_avaliacao' => $this->quantidade_avaliacao,
             'links' => [
