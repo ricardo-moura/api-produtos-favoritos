@@ -9,19 +9,13 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::get('/health-check', function () {
-    return response()->json([
-        'status' => 'ok',
-        'datetime' => now()->toIso8601String(),
-    ]);
-});
-
 Route::apiResource('clientes', ClienteController::class);
 
 Route::prefix('clientes/{cliente}/produtos-favoritos')
+    ->name('clientes.produtos-favoritos.')
     ->controller(ProdutosFavoritosController::class)
     ->group(function () {
-        Route::get('/', 'index');
-        Route::post('/', 'store');
-        Route::delete('{produto}', 'destroy');
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::delete('{produto}', 'destroy')->name('destroy');
     });
