@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Repositories\Contracts;
+namespace App\Repositories\Interfaces;
 
 use App\Models\Produto;
 
-interface ProdutoRepository
+interface ProdutoRepositoryInterface
 {
     public function adicionar(array $data): Produto;
 

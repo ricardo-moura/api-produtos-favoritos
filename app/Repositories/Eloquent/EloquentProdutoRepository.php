@@ -3,9 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Produto;
-use App\Repositories\Contracts\ProdutoRepository;
+use App\Repositories\Interfaces\ProdutoRepositoryInterface;
 
-class EloquentProdutoRepository implements ProdutoRepository
+class EloquentProdutoRepository implements ProdutoRepositoryInterface
 {
     public function adicionar(array $data): Produto
     {
