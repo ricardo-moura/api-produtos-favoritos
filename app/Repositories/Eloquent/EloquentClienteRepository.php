@@ -3,6 +3,7 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Cliente;
+use App\Models\Produto;
 use App\Repositories\Interfaces\ClienteRepositoryInterface;
 
 class EloquentClienteRepository implements ClienteRepositoryInterface
@@ -37,9 +38,38 @@ class EloquentClienteRepository implements ClienteRepositoryInterface
         }
         return (bool) $cliente->delete();
     }
+
     public function desfavoritarProdutoParaCliente(int $idCliente, int $idProduto): void
     {
         $cliente = $this->model->findOrFail($idCliente);
+
+        $cliente->produtosFavoritos()->findOrFail($idProduto);
+
         $cliente->produtosFavoritos()->detach($idProduto);
+    }
+
+    public function buscarClienteComProdutosFavoritos(int $id): ?Cliente
+    {
+        return $this->model->with('produtosFavoritos')->find($id);
+    }
+
+    public function verificarProdutoFavorito(int $clienteId, int $produtoId): bool
+    {
+        return $this->model->findOrFail($clienteId)
+            ->produtosFavoritos()
+            ->where('produtos.id', $produtoId)
+            ->exists();
+    }
+
+    public function adicionarProdutoFavorito(int $clienteId, int $produtoId): void
+    {
+        $cliente = $this->model->findOrFail($clienteId);
+        $cliente->produtosFavoritos()->syncWithoutDetaching([$produtoId]);
+    }
+
+    public function buscarProdutoFavorito(int $clienteId, int $produtoId): Produto
+    {
+        $cliente = $this->model->findOrFail($clienteId);
+        return $cliente->produtosFavoritos()->findOrFail($produtoId);
     }
 }

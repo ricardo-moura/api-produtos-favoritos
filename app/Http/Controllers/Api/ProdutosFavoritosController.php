@@ -10,7 +10,7 @@ use App\Http\Resources\Produtos\FavoritoResource;
 use App\Http\Resources\Produtos\FavoritoCollection;
 use App\Repositories\Interfaces\ClienteRepositoryInterface;
 use App\Repositories\Interfaces\ProdutoRepositoryInterface;
-use App\Services\Integracoes\ProdutosApi\Interfaces\ProdutoApiServiceInterface;
+use  App\Services\Integracoes\ProdutosApi\Interfaces\ProdutoApiServiceInterface;
 
 class ProdutosFavoritosController extends Controller
 {
@@ -30,34 +30,34 @@ class ProdutosFavoritosController extends Controller
 
     public function index(int $idCliente)
     {
-        $cliente = Cliente::findOrFail($idCliente);
-        $produtosFavoritos = $cliente->produtosFavoritos()->get();
+        $cliente = $this->clienteRepository->buscarClienteComProdutosFavoritos($idCliente);
 
-        return new FavoritoCollection($produtosFavoritos);
+        if (!$cliente) {
+            return response()->json(['message' => 'Cliente não encontrado'], 404);
+        }
+
+        return new FavoritoCollection($cliente->produtosFavoritos);
     }
 
     public function store(int $idCliente, Request $request)
     {
-        $cliente = Cliente::findOrFail($idCliente);
         $produtoId = $request->produto_id;
 
-        $produto = $this->produtoRepository->buscarPorProdutoExternoId($produtoId);
-
-        if ($produto && $cliente->produtosFavoritos()->where('produto_externo_id', $produtoId)->exists()) {
+        if ($this->clienteRepository->verificarProdutoFavorito($idCliente, $produtoId)) {
             return response()->json([
-                'success' => false,
                 'message' => 'Este produto já está na lista de favoritos.'
             ], 409);
         }
 
         try {
+            $produto = $this->produtoRepository->buscarPorProdutoExternoId($produtoId);
 
             if (!$produto) {
                 $dadosProduto = $this->produtoApiService->buscarProduto($produtoId);
                 $produto = $this->produtoRepository->adicionar($dadosProduto);
             }
 
-            $cliente->produtosFavoritos()->syncWithoutDetaching([$produto->id]);
+            $this->clienteRepository->adicionarProdutoFavorito($idCliente, $produto->id);
 
             return response()->json([
                 'data' => $produto,
@@ -70,12 +70,10 @@ class ProdutosFavoritosController extends Controller
         }
     }
 
-    public function show(int $cliente, int $produto)
+    public function show(int $clienteId, int $produtoId)
     {
-        $cliente = Cliente::findOrFail($cliente);
-        $produtoFavorito = $cliente->produtosFavoritos()->findOrFail($produto);
-
-        return new FavoritoResource($produtoFavorito);
+        $produto = $this->clienteRepository->buscarProdutoFavorito($clienteId, $produtoId);
+        return new FavoritoResource($produto);
     }
 
     public function destroy(int $idCliente, int $idProduto)
