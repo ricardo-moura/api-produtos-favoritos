@@ -7,21 +7,14 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class ClienteCollection extends ResourceCollection
 {
-    /**
-     * Transform the resource collection into an array.
-     *
-     * @return array<int|string, mixed>
-     */
     public function toArray(Request $request): array
     {
-        return [
-            'data' => $this->collection,
-            'links' => [
-                'self' => $request->fullUrl(),
-            ],
-            'meta' => [
-                'total' => $this->collection->count(),
-            ]
-        ];
+        return parent::toArray($request);
+    }
+
+    public function paginationInformation($request, $paginated, $default)
+    {
+        unset($default['meta']['links']);
+        return $default;
     }
 }

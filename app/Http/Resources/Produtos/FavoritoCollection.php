@@ -14,14 +14,12 @@ class FavoritoCollection extends ResourceCollection
      */
     public function toArray(Request $request): array
     {
-        return [
-            'data' => $this->collection,
-            'links' => [
-                'self' => $request->fullUrl(),
-            ],
-            'meta' => [
-                'total' => $this->collection->count(),
-            ]
-        ];
+        return parent::toArray($request);
+    }
+
+    public function paginationInformation($request, $paginated, $default)
+    {
+        unset($default['meta']['links']);
+        return $default;
     }
 }
