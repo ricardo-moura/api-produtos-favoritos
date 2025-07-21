@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Eloquent;
 
+use Exception;
 use App\Models\Cliente;
 use App\Models\Produto;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -40,7 +41,7 @@ class EloquentClienteRepository implements ClienteRepositoryInterface
     public function delete(Cliente $cliente): bool
     {
         if ($cliente->produtosFavoritos()->exists()) {
-            throw new \Exception('Não é possível excluir o cliente porque ele possui produtos favoritos cadastrados.', 409);
+            throw new Exception('Não é possível excluir o cliente porque ele possui produtos favoritos cadastrados.', 409);
         }
         return (bool) $cliente->delete();
     }
