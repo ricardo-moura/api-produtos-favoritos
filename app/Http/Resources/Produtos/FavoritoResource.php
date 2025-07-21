@@ -16,13 +16,16 @@ class FavoritoResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'produto_externo_id' => $this->produto_externo_id,
             'titulo' => $this->titulo,
-            'imagem' => $this->image,
             'preco' => $this->preco,
             'descricao' => $this->descricao,
             'categoria' => $this->categoria,
+            'imagem' => $this->image,
             'taxa_avaliacao' => $this->taxa_avaliacao,
             'quantidade_avaliacao' => $this->quantidade_avaliacao,
+            'created_at' => $this->created_at->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at->format('Y-m-d H:i:s'),
             'links' => [
                 'self' => route('clientes.produtos-favoritos.show', [
                     'cliente' => $request->route('cliente'),
@@ -31,7 +34,7 @@ class FavoritoResource extends JsonResource
                 'cliente' => route('clientes.show', [
                     'cliente' => $request->route('cliente')
                 ])
-            ],
+            ]
         ];
     }
 }

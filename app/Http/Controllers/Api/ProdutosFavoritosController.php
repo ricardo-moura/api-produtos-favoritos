@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use Exception;
-use App\Models\Cliente;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Produtos\FavoritoResource;
 use App\Http\Resources\Produtos\FavoritoCollection;
@@ -28,41 +28,35 @@ class ProdutosFavoritosController extends Controller
         $this->clienteRepository = $clienteRepository;
     }
 
-    public function index(int $idCliente)
+    public function index(int $idCliente): FavoritoCollection
     {
-        $cliente = Cliente::findOrFail($idCliente);
-        $produtosFavoritos = $cliente->produtosFavoritos()->get();
-
-        return new FavoritoCollection($produtosFavoritos);
+        $cliente = $this->clienteRepository->buscarClienteComProdutosFavoritos($idCliente);
+        return new FavoritoCollection($cliente->produtosFavoritos);
     }
 
-    public function store(int $idCliente, Request $request)
+    public function store(int $idCliente, Request $request): JsonResponse
     {
-        $cliente = Cliente::findOrFail($idCliente);
         $produtoId = $request->produto_id;
 
-        $produto = $this->produtoRepository->buscarPorProdutoExternoId($produtoId);
-
-        if ($produto && $cliente->produtosFavoritos()->where('produto_externo_id', $produtoId)->exists()) {
+        if ($this->clienteRepository->verificarProdutoFavorito($idCliente, $produtoId)) {
             return response()->json([
-                'success' => false,
                 'message' => 'Este produto já está na lista de favoritos.'
             ], 409);
         }
 
         try {
+            $produto = $this->produtoRepository->buscarPorProdutoExternoId($produtoId);
 
             if (!$produto) {
                 $dadosProduto = $this->produtoApiService->buscarProduto($produtoId);
                 $produto = $this->produtoRepository->adicionar($dadosProduto);
             }
 
-            $cliente->produtosFavoritos()->syncWithoutDetaching([$produto->id]);
+            $this->clienteRepository->adicionarProdutoFavorito($idCliente, $produto->id);
 
-            return response()->json([
-                'data' => $produto,
-                'message' => 'Produto adicionado aos favoritos com sucesso!'
-            ], 201);
+            return (new FavoritoResource($produto))
+                ->response()
+                ->setStatusCode(201);
         } catch (Exception $e) {
             return response()->json([
                 'message' => 'Não foi possível adicionar o produto aos favoritos: ' . $e->getMessage()
@@ -70,12 +64,10 @@ class ProdutosFavoritosController extends Controller
         }
     }
 
-    public function show(int $cliente, int $produto)
+    public function show(int $clienteId, int $produtoId): FavoritoResource
     {
-        $cliente = Cliente::findOrFail($cliente);
-        $produtoFavorito = $cliente->produtosFavoritos()->findOrFail($produto);
-
-        return new FavoritoResource($produtoFavorito);
+        $produto = $this->clienteRepository->buscarProdutoFavorito($clienteId, $produtoId);
+        return new FavoritoResource($produto);
     }
 
     public function destroy(int $idCliente, int $idProduto)
