@@ -20,10 +20,6 @@ class ClienteResource extends JsonResource
             'email' => $this->email,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at->format('Y-m-d H:i:s'),
-            'links' => [
-                'self' => route('clientes.show', $this->id),
-                'produtos_favoritos' => route('clientes.produtos-favoritos.index', $this->id)
-            ]
         ];
     }
 }

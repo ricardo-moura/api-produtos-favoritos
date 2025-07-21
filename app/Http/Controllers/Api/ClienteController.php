@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use Exception;
 use App\Models\Cliente;
+use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Cliente\ClienteResource;
@@ -21,10 +22,11 @@ class ClienteController extends Controller
         $this->repository = $repository;
     }
 
-    public function index(): ClienteCollection
+    public function index(Request $request): ClienteCollection
     {
-        $clientes = $this->repository->getAll();
-        return new ClienteCollection(ClienteResource::collection($clientes));
+        $perPage = $request->get('per_page', 15);
+        $clientes = $this->repository->paginate($perPage);
+        return new ClienteCollection($clientes);
     }
 
     public function store(StoreClienteRequest $request): JsonResponse|ClienteResource

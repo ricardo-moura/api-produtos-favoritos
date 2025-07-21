@@ -4,6 +4,7 @@ namespace App\Repositories\Eloquent;
 
 use App\Models\Cliente;
 use App\Models\Produto;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Repositories\Interfaces\ClienteRepositoryInterface;
 
 class EloquentClienteRepository implements ClienteRepositoryInterface
@@ -20,6 +21,11 @@ class EloquentClienteRepository implements ClienteRepositoryInterface
         return $this->model->all();
     }
 
+    public function paginate(int $perPage = 15, array $columns = ['*']): LengthAwarePaginator
+    {
+        return $this->model->select($columns)->paginate($perPage);
+    }
+
     public function create(array $data): Cliente
     {
         return $this->model->create($data);
@@ -28,7 +34,7 @@ class EloquentClienteRepository implements ClienteRepositoryInterface
     public function update(Cliente $cliente, array $data): Cliente
     {
         $cliente->update($data);
-        return $cliente;
+        return $cliente->fresh();
     }
 
     public function delete(Cliente $cliente): bool
@@ -48,9 +54,15 @@ class EloquentClienteRepository implements ClienteRepositoryInterface
         $cliente->produtosFavoritos()->detach($idProduto);
     }
 
-    public function buscarClienteComProdutosFavoritos(int $id): Cliente
+    public function buscarClienteComProdutosFavoritos(int $id, int $perPage = 15): Cliente
     {
         return $this->model->with('produtosFavoritos')->findOrFail($id);
+    }
+
+    public function paginateProdutosFavoritos(int $clienteId, int $perPage = 15): LengthAwarePaginator
+    {
+        $cliente = $this->model->findOrFail($clienteId);
+        return $cliente->produtosFavoritos()->paginate($perPage);
     }
 
     public function verificarProdutoFavorito(int $clienteId, int $produtoId): bool
@@ -67,9 +79,10 @@ class EloquentClienteRepository implements ClienteRepositoryInterface
         $cliente->produtosFavoritos()->syncWithoutDetaching([$produtoId]);
     }
 
-    public function buscarProdutoFavorito(int $clienteId, int $produtoId): Produto
+    public function buscarProdutoFavorito(int $clienteId, int $produtoId): ?Produto
     {
-        $cliente = $this->model->findOrFail($clienteId);
-        return $cliente->produtosFavoritos()->findOrFail($produtoId);
+        return $this->model->findOrFail($clienteId)
+            ->produtosFavoritos()
+            ->find($produtoId);
     }
 }

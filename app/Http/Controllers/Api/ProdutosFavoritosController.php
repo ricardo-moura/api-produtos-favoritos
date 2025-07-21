@@ -28,10 +28,19 @@ class ProdutosFavoritosController extends Controller
         $this->clienteRepository = $clienteRepository;
     }
 
-    public function index(int $idCliente): FavoritoCollection
+
+    public function index(int $idCliente, Request $request)
     {
-        $cliente = $this->clienteRepository->buscarClienteComProdutosFavoritos($idCliente);
-        return new FavoritoCollection($cliente->produtosFavoritos);
+        try {
+            $perPage = $request->get('per_page', 15);
+            $produtosFavoritos = $this->clienteRepository->paginateProdutosFavoritos($idCliente, $perPage);
+            return new FavoritoCollection($produtosFavoritos);
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => 'Erro ao listar produtos favoritos',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 
     public function store(int $idCliente, Request $request): JsonResponse

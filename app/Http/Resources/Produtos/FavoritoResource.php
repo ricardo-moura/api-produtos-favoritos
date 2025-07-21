@@ -26,15 +26,6 @@ class FavoritoResource extends JsonResource
             'quantidade_avaliacao' => $this->quantidade_avaliacao,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at->format('Y-m-d H:i:s'),
-            'links' => [
-                'self' => route('clientes.produtos-favoritos.show', [
-                    'cliente' => $request->route('cliente'),
-                    'produto' => $this->id
-                ]),
-                'cliente' => route('clientes.show', [
-                    'cliente' => $request->route('cliente')
-                ])
-            ]
         ];
     }
 }
