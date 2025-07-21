@@ -3,14 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use Exception;
-use App\Models\Cliente;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Produtos\FavoritoResource;
 use App\Http\Resources\Produtos\FavoritoCollection;
 use App\Repositories\Interfaces\ClienteRepositoryInterface;
 use App\Repositories\Interfaces\ProdutoRepositoryInterface;
-use  App\Services\Integracoes\ProdutosApi\Interfaces\ProdutoApiServiceInterface;
+use App\Services\Integracoes\ProdutosApi\Interfaces\ProdutoApiServiceInterface;
 
 class ProdutosFavoritosController extends Controller
 {
@@ -28,18 +28,13 @@ class ProdutosFavoritosController extends Controller
         $this->clienteRepository = $clienteRepository;
     }
 
-    public function index(int $idCliente)
+    public function index(int $idCliente): FavoritoCollection
     {
         $cliente = $this->clienteRepository->buscarClienteComProdutosFavoritos($idCliente);
-
-        if (!$cliente) {
-            return response()->json(['message' => 'Cliente não encontrado'], 404);
-        }
-
         return new FavoritoCollection($cliente->produtosFavoritos);
     }
 
-    public function store(int $idCliente, Request $request)
+    public function store(int $idCliente, Request $request): JsonResponse
     {
         $produtoId = $request->produto_id;
 
@@ -59,10 +54,9 @@ class ProdutosFavoritosController extends Controller
 
             $this->clienteRepository->adicionarProdutoFavorito($idCliente, $produto->id);
 
-            return response()->json([
-                'data' => $produto,
-                'message' => 'Produto adicionado aos favoritos com sucesso!'
-            ], 201);
+            return (new FavoritoResource($produto))
+                ->response()
+                ->setStatusCode(201);
         } catch (Exception $e) {
             return response()->json([
                 'message' => 'Não foi possível adicionar o produto aos favoritos: ' . $e->getMessage()
@@ -70,7 +64,7 @@ class ProdutosFavoritosController extends Controller
         }
     }
 
-    public function show(int $clienteId, int $produtoId)
+    public function show(int $clienteId, int $produtoId): FavoritoResource
     {
         $produto = $this->clienteRepository->buscarProdutoFavorito($clienteId, $produtoId);
         return new FavoritoResource($produto);

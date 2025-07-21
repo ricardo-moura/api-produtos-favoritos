@@ -48,9 +48,9 @@ class EloquentClienteRepository implements ClienteRepositoryInterface
         $cliente->produtosFavoritos()->detach($idProduto);
     }
 
-    public function buscarClienteComProdutosFavoritos(int $id): ?Cliente
+    public function buscarClienteComProdutosFavoritos(int $id): Cliente
     {
-        return $this->model->with('produtosFavoritos')->find($id);
+        return $this->model->with('produtosFavoritos')->findOrFail($id);
     }
 
     public function verificarProdutoFavorito(int $clienteId, int $produtoId): bool
