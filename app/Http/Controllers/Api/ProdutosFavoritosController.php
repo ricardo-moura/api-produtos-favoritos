@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use App\Services\StoreApiService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Produtos\FavoritoResource;
-use App\Repositories\Contracts\ClienteRepository;
-use App\Repositories\Contracts\ProdutoRepository;
 use App\Http\Resources\Produtos\FavoritoCollection;
+use App\Repositories\Interfaces\ClienteRepositoryInterface;
+use App\Repositories\Interfaces\ProdutoRepositoryInterface;
 
 class ProdutosFavoritosController extends Controller
 {
@@ -20,8 +20,8 @@ class ProdutosFavoritosController extends Controller
 
     public function __construct(
         StoreApiService $storeApi,
-        ClienteRepository $clienteRepository,
-        ProdutoRepository $produtoRepository
+        ClienteRepositoryInterface $clienteRepository,
+        ProdutoRepositoryInterface $produtoRepository
     ) {
         $this->storeApi = $storeApi;
         $this->produtoRepository = $produtoRepository;

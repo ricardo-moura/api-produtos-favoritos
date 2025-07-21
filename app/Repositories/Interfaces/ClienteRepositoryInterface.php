@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Repositories\Contracts;
+namespace App\Repositories\Interfaces;
 
 use App\Models\Cliente;
 
-interface ClienteRepository
+interface ClienteRepositoryInterface
 {
     public function getAll();
 

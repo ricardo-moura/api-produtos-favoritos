@@ -3,9 +3,9 @@
 namespace App\Repositories\Eloquent;
 
 use App\Models\Cliente;
-use App\Repositories\Contracts\ClienteRepository;
+use App\Repositories\Interfaces\ClienteRepositoryInterface;
 
-class EloquentClienteRepository implements ClienteRepository
+class EloquentClienteRepository implements ClienteRepositoryInterface
 {
     protected $model;
 

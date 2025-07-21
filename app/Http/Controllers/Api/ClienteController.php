@@ -8,15 +8,15 @@ use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Cliente\ClienteResource;
 use App\Http\Resources\Cliente\ClienteCollection;
-use App\Repositories\Contracts\ClienteRepository;
 use App\Http\Requests\Cliente\StoreClienteRequest;
 use App\Http\Requests\Cliente\UpdateClienteRequest;
+use App\Repositories\Interfaces\ClienteRepositoryInterface;
 
 class ClienteController extends Controller
 {
     protected $repository;
 
-    public function __construct(ClienteRepository $repository)
+    public function __construct(ClienteRepositoryInterface $repository)
     {
         $this->repository = $repository;
     }
