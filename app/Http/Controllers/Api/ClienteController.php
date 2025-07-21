@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use Exception;
 use App\Models\Cliente;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BasePaginationRequest;
 use App\Http\Resources\Cliente\ClienteResource;
 use App\Http\Resources\Cliente\ClienteCollection;
 use App\Http\Requests\Cliente\StoreClienteRequest;
@@ -22,9 +22,9 @@ class ClienteController extends Controller
         $this->repository = $repository;
     }
 
-    public function index(Request $request): ClienteCollection
+    public function index(BasePaginationRequest $request): ClienteCollection
     {
-        $perPage = $request->get('per_page', 15);
+        $perPage = $request->validated()['per_page'] ?? 15;
         $clientes = $this->repository->paginate($perPage);
         return new ClienteCollection($clientes);
     }
@@ -49,11 +49,13 @@ class ClienteController extends Controller
         return new ClienteResource($cliente->load('produtosFavoritos'));
     }
 
-    public function update(UpdateClienteRequest $request, Cliente $cliente)
+    public function update(UpdateClienteRequest $request, Cliente $cliente): ClienteResource|JsonResponse
     {
         try {
             $cliente = $this->repository->update($cliente, $request->validated());
-            return new ClienteResource($cliente);
+            return (new ClienteResource($cliente))
+                ->response()
+                ->setStatusCode(200);
         } catch (Exception $e) {
             return response()->json([
                 'error' => 'Erro ao atualizar cliente',

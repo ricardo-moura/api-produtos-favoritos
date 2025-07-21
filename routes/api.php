@@ -18,5 +18,5 @@ Route::prefix('clientes/{cliente}/produtos-favoritos')
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
         Route::get('/{produto}', 'show')->name('show');
-        Route::delete('{produto}', 'destroy')->name('destroy');
+        Route::delete('/{produto}', 'destroy')->name('destroy');
     });

@@ -3,13 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use Exception;
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BasePaginationRequest;
 use App\Http\Resources\Produtos\FavoritoResource;
 use App\Http\Resources\Produtos\FavoritoCollection;
 use App\Repositories\Interfaces\ClienteRepositoryInterface;
 use App\Repositories\Interfaces\ProdutoRepositoryInterface;
+use App\Http\Requests\ProdutosFavoritos\StoreProdutoFavoritoRequest;
 use App\Services\Integracoes\ProdutosApi\Interfaces\ProdutoApiServiceInterface;
 
 class ProdutosFavoritosController extends Controller
@@ -29,13 +30,13 @@ class ProdutosFavoritosController extends Controller
     }
 
 
-    public function index(int $idCliente, Request $request)
+    public function index(int $idCliente, BasePaginationRequest $request)
     {
         try {
-            $perPage = $request->get('per_page', 15);
+            $perPage = $request->validated()['per_page'] ?? 15;
             $produtosFavoritos = $this->clienteRepository->paginateProdutosFavoritos($idCliente, $perPage);
             return new FavoritoCollection($produtosFavoritos);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return response()->json([
                 'error' => 'Erro ao listar produtos favoritos',
                 'message' => $e->getMessage()
@@ -43,9 +44,9 @@ class ProdutosFavoritosController extends Controller
         }
     }
 
-    public function store(int $idCliente, Request $request): JsonResponse
+    public function store(int $idCliente, StoreProdutoFavoritoRequest $request): JsonResponse
     {
-        $produtoId = $request->produto_id;
+        $produtoId = $request->validated()['produto_id'];
 
         if ($this->clienteRepository->verificarProdutoFavorito($idCliente, $produtoId)) {
             return response()->json([
